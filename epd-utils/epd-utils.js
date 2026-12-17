@@ -134,7 +134,12 @@ const sortEducationProgramme = function(epds, options = {}) {
           return a.structuuronderdeel.$$expanded.name < b.structuuronderdeel.$$expanded.name ? -1 : 1;
         }
       } else { // all other cases: not OKAN, HBO or MODULAIR
-        if(a.graad.href !== b.graad.href) { // 1. order on graad
+        if(!a.graad || !b.graad) { // ags without graad (e.g. 'GI aanbod op maat') come last, ordered by code
+          if(a.graad) {
+            return -1;
+          }
+          return b.graad ? 1 : a.code - b.code;
+        } else if(a.graad.href !== b.graad.href) { // 1. order on graad
           return a.graad.$$expanded.code - b.graad.$$expanded.code;
         } else if(a.graad.$$expanded.code === 1) { // for 1ste graad: 1. leerjaar, 2. structuuronderdeel
           if(a.leerjaar.href !== b.leerjaar.href) {
